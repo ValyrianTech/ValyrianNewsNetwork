@@ -33,6 +33,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Restore Astro content cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.astro
+          key: astro-content-${{ github.run_id }}
+          restore-keys: |
+            astro-content-
+
       - name: Build with Astro
         run: npm run build
 

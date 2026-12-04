@@ -6,22 +6,25 @@ import { withBase } from '../../utils/urls';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', ({ data }) => !data.draft);
-  
-  const tags = new Set<string>();
-  posts.forEach(post => {
-    post.data.tags.forEach(tag => {
-      tags.add(tag.toLowerCase().replace(/[\s/]+/g, '-'));
-    });
-  });
-  
-  return Array.from(tags).map(tag => ({
+  const normalizeTag = (tag: string) => tag.toLowerCase().replace(/[\s/]+/g, '-');
+
+  const postsByTag = new Map<string, typeof posts>();
+  for (const post of posts) {
+    const seen = new Set<string>();
+    for (const tag of post.data.tags) {
+      const key = normalizeTag(tag);
+      if (seen.has(key)) continue;
+      seen.add(key);
+
+      const bucket = postsByTag.get(key);
+      if (bucket) bucket.push(post);
+      else postsByTag.set(key, [post]);
+    }
+  }
+
+  return Array.from(postsByTag, ([tag, tagPosts]) => ({
     params: { tag },
-    props: { 
-      tag,
-      posts: posts.filter(post => 
-        post.data.tags.some(t => t.toLowerCase().replace(/[\s/]+/g, '-') === tag)
-      )
-    },
+    props: { tag, posts: tagPosts },
   }));
 }
 
