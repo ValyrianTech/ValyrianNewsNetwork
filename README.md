@@ -84,7 +84,8 @@ For publishing articles from a different machine (e.g. the SERENDIPITY host),
 run the small FastAPI server in `automation/`:
 
 ```bash
-pip install -r automation/requirements.txt
+python3 -m venv automation/.venv
+automation/.venv/bin/pip install -r automation/requirements.txt
 # Set VNN_PUBLISH_API_KEY in automation/.env (see .env.example)
 python automation/api_server.py
 # or: uvicorn automation.api_server:app --host 0.0.0.0 --port 8787
